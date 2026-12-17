@@ -33,6 +33,11 @@ Stack: Next.js 16 (App Router, RSC + server actions), React 19, Supabase (`@supa
 
 **Marketing** — grupo com 3 sub-rotas: `/marketing/campaigns` (campanhas de e-mail via Resend, com editor drag-and-drop de blocos), `/marketing/templates` (templates reusáveis, mesmo editor) e `/marketing/metrics` (widgets de métricas). O envio real acontece só no cron `/api/marketing/cron/process-campaigns` — a UI apenas marca `scheduled_at`.
 
+**WhatsApp** (via Evolution API, não é a API oficial da Meta) — grupo com 2 sub-rotas. Ver seção "WhatsApp (Evolution API)".
+- `/whatsapp` — **Conversas**: caixa de entrada (lista + thread + envio de texto), filtros por número, "Não lidas" e "Sem contato", busca por nome/telefone. Atualiza com `router.refresh()` a cada 5 s (sem Realtime). Número desconhecido **não** vira contato sozinho (decisão de produto): a conversa mostra "Criar contato".
+- `/whatsapp/connections` — **Conexões**: cada usuário conecta o próprio número por QR code (instância por número); desconectar/excluir só para quem conectou ou o diretor. Excluir apaga todo o histórico do número.
+- Ficha do contato (`/contacts/[id]`) tem o painel WhatsApp ([contact-whatsapp-panel.tsx](src/components/contact-whatsapp-panel.tsx)) com as últimas mensagens e envio rápido.
+
 **Automações** (`/automations`) — motor trigger→ação estilo ActiveCampaign, com builder no-code em fluxograma vertical.
 - `/automations` — listagem com status (rascunho/ativa/pausada), resumo do gatilho, contadores de inscrições, ativar/pausar, duplicar e excluir.
 - `/automations/[id]` — **builder**: card de gatilho no topo, coluna vertical de passos com botão “+” entre eles ([flow-editor.tsx](src/app/(app)/automations/[id]/flow-editor.tsx)), ramificação Se/Senão renderizada como duas colunas recursivas que reconvergem (profundidade máx. 2, sem lib de fluxograma — só Tailwind). Edição de cada passo é inline no card. Abaixo do builder, o histórico de inscrições com log por passo.
@@ -55,6 +60,7 @@ Stack: Next.js 16 (App Router, RSC + server actions), React 19, Supabase (`@supa
 - `automation_events` — **log central de eventos**, alimentado por triggers de DB (`contacts_emit_automation_events`, `list_members_...`, `deals_...`, `tasks_...`) e, para `email.opened`/`email.clicked`, pelo webhook do Resend. É a fonte única tanto das automações quanto dos webhooks de saída. Os triggers ficam no banco de propósito: `contacts.tags` é sobrescrito por inteiro (só dá pra diffar com OLD/NEW) e o score é calculado por trigger BEFORE, então instrumentar no app deixaria de fora API, RPCs em massa e SQL direto.
 - `automations` / `automation_enrollments` / `automation_step_logs` — definição (gatilho + `flow` jsonb), inscrições em andamento (com `current_node_id`, `wait_until`, `locked_at`) e log de execução por passo.
 - `webhook_subscriptions` / `webhook_deliveries` — webhooks de saída: assinatura (URL, segredo, eventos assinados, `*` = todos) e fila de entregas com tentativas e backoff.
+- `whatsapp_instances` / `whatsapp_conversations` / `whatsapp_messages` — WhatsApp: números conectados (com `webhook_token` do webhook), conversas por (número, JID) com `contact_id` opcional e contador de não lidas, e mensagens de entrada/saída (a saída de automação também é a fila, `status = 'queued'`). Ver "WhatsApp (Evolution API)".
 - `ad_integrations` / `ad_conversions` / `ad_conversion_uploads` — conversões offline: configuração por plataforma (uma linha por `google_ads`/`meta`, **só leitura** para `authenticated`; escrita pelo service role nas server actions, depois de checar diretor), catálogo de conversões e fila + histórico de envios. Ver "Conversões offline".
 
 ## Automações — como o motor funciona
@@ -67,6 +73,8 @@ Stack: Next.js 16 (App Router, RSC + server actions), React 19, Supabase (`@supa
 **Proteção anti-loop** (ações mutam dados e geram novos eventos, então automações se encadeiam de propósito): nunca duas inscrições ativas da mesma dupla (automação, contato); sem `allow_reentry`, no máximo uma inscrição histórica; teto de 5 inscrições/hora por dupla; eventos com mais de 24 h não inscrevem; máximo de 20 passos por inscrição por tick. Passo que falha é retentado 3x (5 min) antes de a inscrição virar `failed`.
 
 O passo **"Enviar conversão offline"** (`send_ad_conversion`, grupo "Anúncios") só enfileira em `ad_conversion_uploads`; quem envia é `processAdConversions` ([src/lib/ad-conversions/dispatch.ts](src/lib/ad-conversions/dispatch.ts)), chamado no fim de cada tick depois dos webhooks. Assim uma plataforma fora do ar não falha a inscrição.
+
+O passo **"Enviar WhatsApp"** (`send_whatsapp`, grupo "Mensagens") também só enfileira (`whatsapp_messages` com `status = 'queued'`); `processWhatsappQueue` ([src/lib/whatsapp/messages.ts](src/lib/whatsapp/messages.ts)) envia no fim do tick, com ritmo limitado por número. O gatilho **"Mensagem recebida no WhatsApp"** (`whatsapp_message_received`, evento `whatsapp.message_received`) filtra por número, palavra-chave (contém/igual, sem caixa nem acento) e "só a primeira mensagem".
 
 Não existe ação "ajustar score": o score é derivado das `scoring_rules`, então a forma suportada de influenciá-lo por automação é adicionar/remover uma tag pontuada.
 
@@ -89,6 +97,17 @@ Devolve às plataformas de anúncio os marcos do funil (lead qualificado, reuni�
 - **Deduplicação**: chave por contato (`contact:<id>`) ou, quando a conversão usa o valor do negócio, por negócio (`deal:<id>`); índice único `(platform, conversion_id, dedupe_key)` e o mesmo hash vira `transactionId` (Google) e `event_id` (Meta). O negócio é o do evento da inscrição ou o aberto mais recente do contato (`resolveTargetDeal`).
 - **Fila**: claim antes do envio (attempts+1, `next_retry_at` adiantado), uma requisição por evento, 5 tentativas com backoff igual ao dos webhooks; integração desativada/sem credencial ou evento Meta vencido falha na hora. "Reenviar" na tela devolve um envio `failed` para a fila.
 - **Não verificado contra as APIs reais nesta implementação** (sem credenciais na sessão): formato aceito pela Data Manager API e pela CAPI. Antes de ativar, usar "Testar conexão" (Google faz `validateOnly`; Meta lê o dataset) e o código de teste da Meta.
+
+## WhatsApp (Evolution API)
+
+Código em [src/lib/whatsapp/](src/lib/whatsapp/). A Evolution API v2 roda num servidor nosso (não na Vercel); guia e `docker-compose` em [deploy/evolution/](deploy/evolution/README.md). Env do CRM: `EVOLUTION_API_URL`, `EVOLUTION_API_KEY` (chave global) e `APP_BASE_URL` (monta a URL do webhook).
+
+- **Conexão**: `createConnection` cria a instância (`oxford-<hex>`, integração `WHATSAPP-BAILEYS`, `groupsIgnore`) já com o webhook `APP_BASE_URL/api/whatsapp/webhook/<webhook_token>`; a janela do QR consulta `connectionState` a cada 3 s e pede QR novo a cada 20 s. `reconnect` recria a instância se ela sumiu da Evolution (404).
+- **Webhook** (`/api/whatsapp/webhook/[token]`, [inbound.ts](src/lib/whatsapp/inbound.ts)): a Evolution não assina as entregas, então a autenticação é o token aleatório no caminho. Trata `connection.update`, `qrcode.updated`, `messages.upsert` (grava, ignora grupos/status/canais, deduplica por `(instance_id, wa_message_id)`) e `messages.update` (status só avança: enviada → entregue → lida). Mensagem recebida de conversa **com contato** grava `whatsapp.message_received` em `automation_events` (alimenta automações e webhooks de saída); sem contato, não dispara nada.
+- **Telefone**: o vínculo conversa↔contato usa `whatsapp_phone_key` (SQL) / `phoneKey` ([phone.ts](src/lib/whatsapp/phone.ts)): só dígitos, DDI 55 em número nacional e celular BR **sem o 9º dígito**, porque o WhatsApp entrega números antigos sem ele. O trigger `contacts_whatsapp_link_trg` vincula conversas órfãs quando um contato é criado ou ganha telefone. Contas em LID (`@lid`) não trazem telefone no JID; usamos `remoteJidAlt`/`senderPn` quando vêm.
+- **Envio**: pela caixa/ficha é imediato (`sendNow`, grava como `sent` ou `failed` com o erro). Pela automação vai para a fila: até 5 por número por tick, 12/min por número, 2–4,5 s entre mensagens, 3 tentativas (1 min, 5 min, 30 min); erro 4xx da Evolution (ex.: número sem WhatsApp) falha na hora.
+- **Só texto** no MVP: mídia recebida aparece como "[Imagem]", "[Áudio]" etc. (com a legenda, se houver), sem download do arquivo.
+- **Não verificado contra uma Evolution real nesta implementação** (não havia servidor): formatos baseados na documentação da v2. Ao subir o servidor, testar conexão por QR, recebimento, envio e status antes de usar em automações.
 
 ## API v1 e integrações
 

@@ -70,6 +70,12 @@ const sendEmailNode = z.object({
   templateId: z.string(),
   subject: z.string().default(""),
 });
+const sendWhatsappNode = z.object({
+  id: z.string(),
+  type: z.literal("send_whatsapp"),
+  instanceId: z.string(),
+  message: z.string(),
+});
 const webhookNode = z.object({ id: z.string(), type: z.literal("webhook"), url: z.string() });
 const sendAdConversionNode = z.object({
   id: z.string(),
@@ -96,6 +102,7 @@ type ActionNode =
   | z.infer<typeof setDealStatusNode>
   | z.infer<typeof updateContactFieldNode>
   | z.infer<typeof sendEmailNode>
+  | z.infer<typeof sendWhatsappNode>
   | z.infer<typeof webhookNode>
   | z.infer<typeof sendAdConversionNode>;
 
@@ -135,6 +142,7 @@ export const flowNodeSchema: z.ZodType<FlowNode> = z.lazy(
       setDealStatusNode,
       updateContactFieldNode,
       sendEmailNode,
+      sendWhatsappNode,
       webhookNode,
       sendAdConversionNode,
       waitNode,
@@ -256,6 +264,10 @@ function validateList(nodes: FlowNode[], errors: string[]) {
         break;
       case "send_email":
         if (!node.templateId) errors.push("Há um passo de e-mail sem template selecionado.");
+        break;
+      case "send_whatsapp":
+        if (!node.instanceId) errors.push("Há um passo de WhatsApp sem número selecionado.");
+        if (!node.message.trim()) errors.push("Há um passo de WhatsApp sem mensagem.");
         break;
       case "webhook":
         try {

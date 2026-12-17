@@ -5,6 +5,7 @@ import {
   ListMinus,
   ListPlus,
   Mail,
+  MessageCircle,
   MoveRight,
   PenLine,
   Split,
@@ -120,6 +121,13 @@ export const NODE_DEFINITIONS: NodeDefinition[] = [
     create: () => ({ id: newNodeId(), type: "send_email", templateId: "", subject: "" }),
   },
   {
+    type: "send_whatsapp",
+    label: "Enviar WhatsApp",
+    group: "Mensagens",
+    icon: MessageCircle,
+    create: () => ({ id: newNodeId(), type: "send_whatsapp", instanceId: "", message: "" }),
+  },
+  {
     type: "webhook",
     label: "Chamar webhook (HTTP)",
     group: "Mensagens",
@@ -168,6 +176,7 @@ export type NameResolvers = {
   profile?: (id: string) => string | undefined;
   field?: (key: string) => string | undefined;
   adConversion?: (id: string) => string | undefined;
+  whatsappInstance?: (id: string) => string | undefined;
 };
 
 const WAIT_UNIT_LABEL: Record<string, [string, string]> = {
@@ -223,6 +232,12 @@ export function describeNode(node: FlowNode, resolve?: NameResolvers): string {
       return node.templateId
         ? `Enviar template ${resolve?.template?.(node.templateId) ?? "selecionado"}`
         : "Selecione o template";
+    case "send_whatsapp": {
+      if (!node.instanceId) return "Selecione o número";
+      if (!node.message.trim()) return "Escreva a mensagem";
+      const preview = node.message.length > 50 ? `${node.message.slice(0, 50)}…` : node.message;
+      return `WhatsApp pelo ${resolve?.whatsappInstance?.(node.instanceId) ?? "número selecionado"}: "${preview}"`;
+    }
     case "webhook":
       return node.url ? `POST para ${node.url}` : "Informe a URL";
     case "send_ad_conversion":

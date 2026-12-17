@@ -13,6 +13,7 @@ export type TriggerCatalogs = {
   pipelines: { id: string; name: string }[];
   stages: { id: string; name: string; pipeline_id: string }[];
   campaigns: { id: string; name: string }[];
+  whatsappInstances: { id: string; name: string }[];
 };
 
 // Select de gatilho + campos de configuração condicionais (inputs `trigger_*`
@@ -156,6 +157,66 @@ export function TriggerConfigFields({
               </option>
             ))}
           </select>
+        </div>
+      ) : null}
+
+      {def?.configKind === "whatsapp" ? (
+        <div className="space-y-3">
+          <div>
+            <label htmlFor="trigger_instance_id" className={labelClass}>
+              Número conectado (vazio = qualquer número)
+            </label>
+            <select
+              id="trigger_instance_id"
+              name="trigger_instance_id"
+              defaultValue={config.instanceId ?? ""}
+              className={inputClass}
+            >
+              <option value="">Qualquer número</option>
+              {catalogs.whatsappInstances.map((i) => (
+                <option key={i.id} value={i.id}>
+                  {i.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="grid grid-cols-3 gap-3">
+            <div>
+              <label htmlFor="trigger_keyword_mode" className={labelClass}>
+                Texto
+              </label>
+              <select
+                id="trigger_keyword_mode"
+                name="trigger_keyword_mode"
+                defaultValue={config.keywordMode ?? "contains"}
+                className={inputClass}
+              >
+                <option value="contains">Contém</option>
+                <option value="equals">É igual a</option>
+              </select>
+            </div>
+            <div className="col-span-2">
+              <label htmlFor="trigger_keyword" className={labelClass}>
+                Palavra-chave (vazio = qualquer mensagem)
+              </label>
+              <input
+                id="trigger_keyword"
+                name="trigger_keyword"
+                defaultValue={config.keyword ?? ""}
+                placeholder="Ex.: orçamento"
+                className={inputClass}
+              />
+            </div>
+          </div>
+          <label className="flex items-center gap-2 text-sm text-fg-2">
+            <input
+              type="checkbox"
+              name="trigger_first_message_only"
+              defaultChecked={config.firstMessageOnly ?? false}
+            />
+            Só a primeira mensagem do contato neste número
+          </label>
+          <p className="text-xs text-fg-muted">A comparação ignora maiúsculas e acentos.</p>
         </div>
       ) : null}
 
