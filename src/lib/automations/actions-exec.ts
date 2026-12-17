@@ -4,6 +4,7 @@ import type { Database, Json, Tables } from "@/lib/supabase/database.types";
 import { resolvePlaceholdersText } from "@/lib/email-placeholders";
 import { resolveRecipients, sendNextChunk } from "@/lib/email-send";
 import { enqueueAdConversion } from "@/lib/ad-conversions/enqueue";
+import { enqueueWhatsapp } from "@/lib/whatsapp/messages";
 import type { FlowNode } from "./flow";
 
 type Admin = SupabaseClient<Database>;
@@ -229,6 +230,20 @@ export async function executeNode(
       }
 
       return { status: "ok", detail: { campaign_id: campaign.id, delivered_inline: deliveredInline } };
+    }
+
+    case "send_whatsapp": {
+      const { data: fieldDefs } = await admin
+        .from("custom_field_definitions")
+        .select("*")
+        .eq("entity", "contact");
+      return enqueueWhatsapp(admin, {
+        instanceId: node.instanceId,
+        contact,
+        text: resolvePlaceholdersText(node.message, contact, fieldDefs ?? []),
+        automationId: automation.id,
+        enrollmentId: enrollment.id,
+      });
     }
 
     case "webhook": {

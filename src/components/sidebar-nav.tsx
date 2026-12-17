@@ -28,6 +28,9 @@ import {
   Webhook,
   Trophy,
   Target,
+  MessageCircle,
+  MessagesSquare,
+  Smartphone,
   type LucideIcon,
 } from "lucide-react";
 
@@ -76,6 +79,15 @@ function getNavItems(isDirector: boolean): NavItem[] {
       ],
     },
     {
+      href: "/whatsapp",
+      label: "WhatsApp",
+      icon: MessageCircle,
+      children: [
+        { href: "/whatsapp", label: "Conversas", icon: MessagesSquare },
+        { href: "/whatsapp/connections", label: "Conexões", icon: Smartphone },
+      ],
+    },
+    {
       href: "/automations",
       label: "Automações",
       icon: Workflow,
@@ -110,7 +122,7 @@ function isActive(pathname: string, href: string) {
 
 // O filho-índice compartilha o href do próprio grupo (ex: "/contacts", "/deals"),
 // então só acende em match exato — senão acenderia junto das sub-rotas.
-const INDEX_CHILD_HREFS = new Set(["/contacts", "/deals", "/settings", "/automations"]);
+const INDEX_CHILD_HREFS = new Set(["/contacts", "/deals", "/settings", "/automations", "/whatsapp"]);
 
 function isChildActive(pathname: string, href: string) {
   if (INDEX_CHILD_HREFS.has(href)) return pathname === href;

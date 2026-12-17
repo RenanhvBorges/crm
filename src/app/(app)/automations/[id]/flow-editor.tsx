@@ -1,11 +1,12 @@
 "use client";
 
-import { Fragment, useState } from "react";
+import { Fragment, useRef, useState } from "react";
 import Link from "next/link";
 import { Plus, Trash2 } from "lucide-react";
 import type { ConditionNode, ConditionRule, FlowNode } from "@/lib/automations/flow";
 import { NODE_DEFINITIONS, describeNode, nodeDefinition } from "@/lib/automations/node-catalog";
 import { LEAD_SOURCES } from "@/lib/lead-source";
+import { PlaceholderPicker } from "@/components/email-placeholder-picker";
 import { resolversFrom, type BuilderCatalogs } from "./builder-types";
 
 const inputClass =
@@ -559,6 +560,9 @@ function NodeEditor({
         </div>
       );
 
+    case "send_whatsapp":
+      return <WhatsappEditor node={node} catalogs={catalogs} onChange={onChange} />;
+
     case "webhook":
       return (
         <div>
@@ -640,6 +644,79 @@ function NodeEditor({
     case "condition":
       return <ConditionEditor node={node} catalogs={catalogs} onChange={onChange} />;
   }
+}
+
+function WhatsappEditor({
+  node,
+  catalogs,
+  onChange,
+}: {
+  node: Extract<FlowNode, { type: "send_whatsapp" }>;
+  catalogs: BuilderCatalogs;
+  onChange: (node: FlowNode) => void;
+}) {
+  const ref = useRef<HTMLTextAreaElement>(null);
+  const selected = catalogs.whatsappInstances.find((i) => i.id === node.instanceId);
+
+  function insert(token: string) {
+    const el = ref.current;
+    const start = el?.selectionStart ?? node.message.length;
+    const end = el?.selectionEnd ?? node.message.length;
+    onChange({ ...node, message: node.message.slice(0, start) + token + node.message.slice(end) });
+    requestAnimationFrame(() => {
+      el?.focus();
+      const pos = start + token.length;
+      el?.setSelectionRange(pos, pos);
+    });
+  }
+
+  return (
+    <div className="space-y-3">
+      <div>
+        <label className={labelClass}>Enviar pelo número</label>
+        <select
+          value={node.instanceId}
+          onChange={(e) => onChange({ ...node, instanceId: e.target.value })}
+          className={inputClass}
+        >
+          <option value="">Selecione...</option>
+          {catalogs.whatsappInstances.map((i) => (
+            <option key={i.id} value={i.id}>
+              {i.name}
+              {i.status === "connected" ? "" : " (desconectado)"}
+            </option>
+          ))}
+        </select>
+        {!catalogs.whatsappInstances.length || (selected && selected.status !== "connected") ? (
+          <p className="mt-1 text-xs text-fg-muted">
+            Conecte o número em{" "}
+            <Link href="/whatsapp/connections" className="text-fg-brand hover:underline">
+              WhatsApp → Conexões
+            </Link>
+            .
+          </p>
+        ) : null}
+      </div>
+      <div>
+        <div className="mb-1 flex items-center justify-between">
+          <label className={labelClass}>Mensagem</label>
+          <PlaceholderPicker options={catalogs.placeholders} onInsert={insert} />
+        </div>
+        <textarea
+          ref={ref}
+          value={node.message}
+          onChange={(e) => onChange({ ...node, message: e.target.value })}
+          rows={4}
+          placeholder="Olá {{contato.nome}}, tudo bem?"
+          className={inputClass}
+        />
+        <p className="mt-1 text-xs text-fg-muted">
+          Contato sem telefone é pulado. As mensagens saem em fila, com intervalo entre elas, para reduzir o
+          risco de bloqueio do número.
+        </p>
+      </div>
+    </div>
+  );
 }
 
 // ---------------------------------------------------------------------------

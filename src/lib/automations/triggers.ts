@@ -17,6 +17,7 @@ export type TriggerType =
   | "task_completed"
   | "email_opened"
   | "email_clicked"
+  | "whatsapp_message_received"
   | "api_enroll";
 
 // Que tipo de campo de configuração o gatilho exibe no formulário.
@@ -27,7 +28,8 @@ export type TriggerConfigKind =
   | "score"
   | "pipeline"
   | "pipeline_stage"
-  | "campaign";
+  | "campaign"
+  | "whatsapp";
 
 export type TriggerDefinition = {
   value: TriggerType;
@@ -122,6 +124,13 @@ export const TRIGGER_TYPES: TriggerDefinition[] = [
     configKind: "campaign",
   },
   {
+    value: "whatsapp_message_received",
+    label: "Mensagem recebida no WhatsApp",
+    description:
+      "Dispara quando um contato do CRM manda mensagem para um número conectado. Números desconhecidos não disparam.",
+    configKind: "whatsapp",
+  },
+  {
     value: "api_enroll",
     label: "Inscrição via API",
     description: "Não dispara sozinho: contatos entram via chamada de API (ex: n8n).",
@@ -150,6 +159,7 @@ export const EVENT_TYPES: { value: string; label: string }[] = [
   { value: "task.completed", label: "Tarefa concluída" },
   { value: "email.opened", label: "E-mail aberto" },
   { value: "email.clicked", label: "E-mail clicado" },
+  { value: "whatsapp.message_received", label: "Mensagem recebida no WhatsApp" },
 ];
 
 export type TriggerConfig = {
@@ -160,7 +170,20 @@ export type TriggerConfig = {
   campaignId?: string;
   mode?: "any" | "crosses_above" | "crosses_below";
   value?: number;
+  instanceId?: string;
+  keyword?: string;
+  keywordMode?: "contains" | "equals";
+  firstMessageOnly?: boolean;
 };
+
+// Compara sem caixa nem acento ("Orçamento" casa com "orcamento").
+function normalizeText(text: string): string {
+  return text
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+}
 
 export function parseTriggerConfig(raw: unknown): TriggerConfig {
   if (typeof raw !== "object" || raw === null) return {};
@@ -182,6 +205,7 @@ const EVENT_BY_TRIGGER: Record<TriggerType, string | null> = {
   task_completed: "task.completed",
   email_opened: "email.opened",
   email_clicked: "email.clicked",
+  whatsapp_message_received: "whatsapp.message_received",
   api_enroll: null,
 };
 
@@ -225,6 +249,16 @@ export function triggerMatches(
     case "email_opened":
     case "email_clicked":
       return !config.campaignId || config.campaignId === payload.campaign_id;
+    case "whatsapp_message_received": {
+      if (config.instanceId && config.instanceId !== payload.instance_id) return false;
+      if (config.firstMessageOnly && payload.is_first_message !== true) return false;
+      if (config.keyword) {
+        const text = normalizeText(typeof payload.text === "string" ? payload.text : "");
+        const keyword = normalizeText(config.keyword);
+        return config.keywordMode === "equals" ? text === keyword : text.includes(keyword);
+      }
+      return true;
+    }
     default:
       return true;
   }
@@ -240,6 +274,7 @@ export function describeTrigger(
     stage?: (id: string) => string | undefined;
     pipeline?: (id: string) => string | undefined;
     campaign?: (id: string) => string | undefined;
+    whatsappInstance?: (id: string) => string | undefined;
   },
 ): string {
   const def = triggerDefinition(triggerType);
@@ -273,6 +308,15 @@ export function describeTrigger(
       if (!config.campaignId) return `${def.label} (qualquer campanha)`;
       const name = resolve?.campaign?.(config.campaignId);
       return `${def.label} na campanha ${name ?? "selecionada"}`;
+    }
+    case "whatsapp": {
+      const parts = [def.label];
+      if (config.instanceId) parts.push(`no número ${resolve?.whatsappInstance?.(config.instanceId) ?? "selecionado"}`);
+      if (config.keyword) {
+        parts.push(config.keywordMode === "equals" ? `igual a "${config.keyword}"` : `contendo "${config.keyword}"`);
+      }
+      if (config.firstMessageOnly) parts.push("(só a primeira mensagem)");
+      return parts.join(" ");
     }
     default:
       return def.label;

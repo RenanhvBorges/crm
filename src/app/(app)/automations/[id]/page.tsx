@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { parseFlow } from "@/lib/automations/flow";
+import { listAvailablePlaceholders } from "@/lib/email-placeholders";
 import { AutomationBuilderClient } from "./automation-builder-client";
 import { HistoryPanel, type EnrollmentRow } from "./history-panel";
 
@@ -23,6 +24,8 @@ export default async function AutomationDetailPage({
     { data: fields },
     { data: profiles },
     { data: adConversions },
+    { data: whatsappInstances },
+    { data: placeholderFields },
   ] = await Promise.all([
     supabase.from("automations").select("*").eq("id", id).single(),
     supabase.from("tags").select("name").order("name"),
@@ -41,6 +44,8 @@ export default async function AutomationDetailPage({
       .from("ad_conversions")
       .select("id, name, is_active, google_conversion_action_id, meta_event_name")
       .order("name"),
+    supabase.from("whatsapp_instances").select("id, name, status").order("created_at"),
+    supabase.from("custom_field_definitions").select("*").eq("entity", "contact").order("sort_order"),
   ]);
 
   if (!automation) notFound();
@@ -107,6 +112,8 @@ export default async function AutomationDetailPage({
           google: Boolean(c.google_conversion_action_id),
           meta: Boolean(c.meta_event_name),
         })),
+        whatsappInstances: whatsappInstances ?? [],
+        placeholders: listAvailablePlaceholders(placeholderFields ?? []),
       }}
       />
       <HistoryPanel enrollments={history} />

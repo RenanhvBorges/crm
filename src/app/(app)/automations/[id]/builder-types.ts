@@ -12,6 +12,8 @@ export type BuilderCatalogs = {
   fields: { key: string; label: string }[];
   profiles: { id: string; name: string }[];
   adConversions: { id: string; name: string; is_active: boolean; google: boolean; meta: boolean }[];
+  whatsappInstances: { id: string; name: string; status: string }[];
+  placeholders: { token: string; label: string }[];
 };
 
 export function resolversFrom(catalogs: BuilderCatalogs): NameResolvers {
@@ -23,5 +25,6 @@ export function resolversFrom(catalogs: BuilderCatalogs): NameResolvers {
     profile: (id) => catalogs.profiles.find((p) => p.id === id)?.name,
     field: (key) => catalogs.fields.find((f) => f.key === key)?.label,
     adConversion: (id) => catalogs.adConversions.find((c) => c.id === id)?.name,
+    whatsappInstance: (id) => catalogs.whatsappInstances.find((i) => i.id === id)?.name,
   };
 }

@@ -37,6 +37,7 @@ export type Database = {
           status: string
           value: number | null
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           automation_id?: string | null
@@ -132,6 +133,7 @@ export type Database = {
           updated_at: string
           value_mode: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           currency?: string
@@ -171,6 +173,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           config?: Json
           created_at?: string
@@ -216,6 +219,7 @@ export type Database = {
           revoked_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -262,6 +266,7 @@ export type Database = {
           updated_at: string
           wait_until: string | null
         }
+        ComputedFields: never
         Insert: {
           automation_id: string
           completed_at?: string | null
@@ -325,6 +330,7 @@ export type Database = {
           payload: Json
           processed_at: string | null
         }
+        ComputedFields: never
         Insert: {
           contact_id?: string | null
           created_at?: string
@@ -361,6 +367,7 @@ export type Database = {
           node_type: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           detail?: Json
           enrollment_id: string
@@ -401,6 +408,7 @@ export type Database = {
           trigger_type: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           allow_reentry?: boolean
           created_at?: string
@@ -431,6 +439,7 @@ export type Database = {
           contact_id: string
           list_id: string
         }
+        ComputedFields: never
         Insert: {
           added_at?: string
           contact_id: string
@@ -466,6 +475,7 @@ export type Database = {
           name: string
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -489,6 +499,7 @@ export type Database = {
           user_id: string
           view_key: string
         }
+        ComputedFields: never
         Insert: {
           config?: Json
           updated_at?: string
@@ -517,6 +528,7 @@ export type Database = {
           tags: string[]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           company?: string | null
           created_at?: string
@@ -558,6 +570,7 @@ export type Database = {
           options: Json | null
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           entity?: string
@@ -600,6 +613,7 @@ export type Database = {
           name: string
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           entity?: string
@@ -626,6 +640,7 @@ export type Database = {
           user_id: string
           widget_type: string
         }
+        ComputedFields: never
         Insert: {
           config?: Json
           created_at?: string
@@ -653,6 +668,7 @@ export type Database = {
           id: string
           stage_id: string
         }
+        ComputedFields: never
         Insert: {
           deal_id: string
           entered_at?: string
@@ -697,6 +713,7 @@ export type Database = {
           updated_at: string
           value: number
         }
+        ComputedFields: never
         Insert: {
           closed_at?: string | null
           contact_id?: string | null
@@ -767,6 +784,7 @@ export type Database = {
           status: string
           unsubscribed_at: string | null
         }
+        ComputedFields: never
         Insert: {
           bounced_at?: string | null
           campaign_id: string
@@ -839,6 +857,7 @@ export type Database = {
           template_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           audience_contact_id?: string | null
           audience_list_id?: string | null
@@ -914,6 +933,7 @@ export type Database = {
           recipient_id: string
           resend_event_id: string
         }
+        ComputedFields: never
         Insert: {
           campaign_id: string
           created_at?: string
@@ -961,6 +981,7 @@ export type Database = {
           user_id: string
           widget_type: string
         }
+        ComputedFields: never
         Insert: {
           config?: Json
           created_at?: string
@@ -989,6 +1010,7 @@ export type Database = {
           id: string
           reason: string
         }
+        ComputedFields: never
         Insert: {
           contact_id?: string | null
           created_at?: string
@@ -1022,6 +1044,7 @@ export type Database = {
           subject: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           content?: Json
           created_at?: string
@@ -1049,6 +1072,7 @@ export type Database = {
           pipeline_id: string
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           color?: string
           created_at?: string
@@ -1083,6 +1107,7 @@ export type Database = {
           name: string
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1107,6 +1132,7 @@ export type Database = {
           id: string
           role: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -1136,6 +1162,7 @@ export type Database = {
           sort_order: number
           value: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           field_key?: string | null
@@ -1171,6 +1198,7 @@ export type Database = {
           min_score: number
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           color?: string
           created_at?: string
@@ -1196,6 +1224,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           color?: string
           created_at?: string
@@ -1223,6 +1252,7 @@ export type Database = {
           status: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           assigned_to?: string | null
           completed_at?: string | null
@@ -1285,6 +1315,7 @@ export type Database = {
           status: string
           subscription_id: string
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           created_at?: string
@@ -1339,6 +1370,7 @@ export type Database = {
           updated_at: string
           url: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           events?: string[]
@@ -1361,11 +1393,265 @@ export type Database = {
         }
         Relationships: []
       }
+      whatsapp_conversations: {
+        Row: {
+          contact_id: string | null
+          created_at: string
+          id: string
+          instance_id: string
+          last_message_at: string | null
+          last_message_direction: string | null
+          last_message_preview: string | null
+          phone: string | null
+          phone_key: string | null
+          push_name: string | null
+          remote_jid: string
+          unread_count: number
+        }
+        ComputedFields: never
+        Insert: {
+          contact_id?: string | null
+          created_at?: string
+          id?: string
+          instance_id: string
+          last_message_at?: string | null
+          last_message_direction?: string | null
+          last_message_preview?: string | null
+          phone?: string | null
+          phone_key?: never
+          push_name?: string | null
+          remote_jid: string
+          unread_count?: number
+        }
+        Update: {
+          contact_id?: string | null
+          created_at?: string
+          id?: string
+          instance_id?: string
+          last_message_at?: string | null
+          last_message_direction?: string | null
+          last_message_preview?: string | null
+          phone?: string | null
+          phone_key?: never
+          push_name?: string | null
+          remote_jid?: string
+          unread_count?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "whatsapp_conversations_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "whatsapp_conversations_instance_id_fkey"
+            columns: ["instance_id"]
+            isOneToOne: false
+            referencedRelation: "whatsapp_instances"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      whatsapp_instances: {
+        Row: {
+          connected_at: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          instance_name: string
+          name: string
+          owner_id: string | null
+          phone_number: string | null
+          profile_name: string | null
+          status: string
+          status_changed_at: string | null
+          updated_at: string
+          webhook_token: string
+        }
+        ComputedFields: never
+        Insert: {
+          connected_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          instance_name: string
+          name: string
+          owner_id?: string | null
+          phone_number?: string | null
+          profile_name?: string | null
+          status?: string
+          status_changed_at?: string | null
+          updated_at?: string
+          webhook_token?: string
+        }
+        Update: {
+          connected_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          instance_name?: string
+          name?: string
+          owner_id?: string | null
+          phone_number?: string | null
+          profile_name?: string | null
+          status?: string
+          status_changed_at?: string | null
+          updated_at?: string
+          webhook_token?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "whatsapp_instances_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "whatsapp_instances_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      whatsapp_messages: {
+        Row: {
+          attempts: number
+          automation_id: string | null
+          body: string | null
+          contact_id: string | null
+          conversation_id: string
+          created_at: string
+          direction: string
+          enrollment_id: string | null
+          error: string | null
+          id: string
+          instance_id: string
+          message_type: string
+          next_retry_at: string
+          sent_at: string | null
+          sent_by: string | null
+          source: string
+          status: string
+          wa_message_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          automation_id?: string | null
+          body?: string | null
+          contact_id?: string | null
+          conversation_id: string
+          created_at?: string
+          direction: string
+          enrollment_id?: string | null
+          error?: string | null
+          id?: string
+          instance_id: string
+          message_type?: string
+          next_retry_at?: string
+          sent_at?: string | null
+          sent_by?: string | null
+          source?: string
+          status?: string
+          wa_message_id?: string | null
+        }
+        Update: {
+          attempts?: number
+          automation_id?: string | null
+          body?: string | null
+          contact_id?: string | null
+          conversation_id?: string
+          created_at?: string
+          direction?: string
+          enrollment_id?: string | null
+          error?: string | null
+          id?: string
+          instance_id?: string
+          message_type?: string
+          next_retry_at?: string
+          sent_at?: string | null
+          sent_by?: string | null
+          source?: string
+          status?: string
+          wa_message_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "whatsapp_messages_automation_id_fkey"
+            columns: ["automation_id"]
+            isOneToOne: false
+            referencedRelation: "automations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "whatsapp_messages_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "whatsapp_messages_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "whatsapp_conversations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "whatsapp_messages_enrollment_id_fkey"
+            columns: ["enrollment_id"]
+            isOneToOne: false
+            referencedRelation: "automation_enrollments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "whatsapp_messages_instance_id_fkey"
+            columns: ["instance_id"]
+            isOneToOne: false
+            referencedRelation: "whatsapp_instances"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "whatsapp_messages_sent_by_fkey"
+            columns: ["sent_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      add_contact_tags: {
+        Args: { p_contact_id: string; p_tags: string[] }
+        Returns: {
+          company: string | null
+          created_at: string
+          custom_fields: Json
+          email: string | null
+          id: string
+          lead_source: string | null
+          name: string
+          phone: string | null
+          score: number
+          tags: string[]
+          updated_at: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "contacts"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       claim_automation_events: {
         Args: { p_limit?: number }
         Returns: {
@@ -1376,6 +1662,12 @@ export type Database = {
           payload: Json
           processed_at: string | null
         }[]
+        SetofOptions: {
+          from: "*"
+          to: "automation_events"
+          isOneToOne: false
+          isSetofReturn: true
+        }
       }
       compute_contact_score: {
         Args: {
@@ -1393,8 +1685,33 @@ export type Database = {
         Args: { p_platform: string }
         Returns: string
       }
-      recalculate_all_contact_scores: { Args: never; Returns: undefined }
+      recalculate_all_contact_scores: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       remove_contact_tag: { Args: { tag_name: string }; Returns: undefined }
+      remove_contact_tags: {
+        Args: { p_contact_id: string; p_tags: string[] }
+        Returns: {
+          company: string | null
+          created_at: string
+          custom_fields: Json
+          email: string | null
+          id: string
+          lead_source: string | null
+          name: string
+          phone: string | null
+          score: number
+          tags: string[]
+          updated_at: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "contacts"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       rename_contact_tag: {
         Args: { new_name: string; old_name: string }
         Returns: undefined
@@ -1403,6 +1720,18 @@ export type Database = {
         Args: { p_platform: string; p_secret: string }
         Returns: undefined
       }
+      whatsapp_bump_conversation: {
+        Args: {
+          p_at: string
+          p_conversation_id: string
+          p_direction: string
+          p_preview: string
+          p_unread: boolean
+        }
+        Returns: undefined
+      }
+      whatsapp_find_contact: { Args: { p_phone: string }; Returns: string }
+      whatsapp_phone_key: { Args: { p: string }; Returns: string }
     }
     Enums: {
       [_ in never]: never
@@ -1421,12 +1750,12 @@ export type Tables<
   DefaultSchemaTableNameOrOptions extends
     | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1450,11 +1779,11 @@ export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1475,11 +1804,11 @@ export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1500,11 +1829,11 @@ export type Enums<
   DefaultSchemaEnumNameOrOptions extends
     | keyof DefaultSchema["Enums"]
     | { schema: keyof DatabaseWithoutInternals },
-  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaEnumNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1517,11 +1846,11 @@ export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
     | keyof DefaultSchema["CompositeTypes"]
     | { schema: keyof DatabaseWithoutInternals },
-  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
-    : never = never,
+    : never) = never,
 > = PublicCompositeTypeNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }

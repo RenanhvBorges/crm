@@ -44,6 +44,17 @@ function parseTriggerFromFormData(formData: FormData) {
       if (campaignId) config.campaignId = campaignId;
       break;
     }
+    case "whatsapp": {
+      const instanceId = String(formData.get("trigger_instance_id") ?? "");
+      const keyword = String(formData.get("trigger_keyword") ?? "").trim();
+      if (instanceId) config.instanceId = instanceId;
+      if (keyword) {
+        config.keyword = keyword;
+        config.keywordMode = formData.get("trigger_keyword_mode") === "equals" ? "equals" : "contains";
+      }
+      if (formData.get("trigger_first_message_only") === "on") config.firstMessageOnly = true;
+      break;
+    }
     case "score": {
       const mode = String(formData.get("trigger_score_mode") ?? "any");
       config.mode =

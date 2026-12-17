@@ -15,6 +15,7 @@ import { evaluateCondition } from "./conditions";
 import { executeNode } from "./actions-exec";
 import { fanOutEvent, processWebhookDeliveries } from "@/lib/webhooks/deliver";
 import { processAdConversions } from "@/lib/ad-conversions/dispatch";
+import { processWhatsappQueue } from "@/lib/whatsapp/messages";
 
 type Admin = SupabaseClient<Database>;
 type Automation = Tables<"automations">;
@@ -43,6 +44,7 @@ export type ProcessSummary = {
   webhooksQueued: number;
   webhooksSent: number;
   conversionsSent: number;
+  whatsappSent: number;
 };
 
 // Processa a fila de automações: consome eventos → inscreve contatos nas
@@ -58,6 +60,7 @@ export async function processAutomations(): Promise<ProcessSummary> {
     webhooksQueued: 0,
     webhooksSent: 0,
     conversionsSent: 0,
+    whatsappSent: 0,
   };
 
   for (let round = 0; round < MAX_ROUNDS; round++) {
@@ -116,6 +119,11 @@ export async function processAutomations(): Promise<ProcessSummary> {
   // (e retentativas vencidas) saem para o Google/Meta aqui.
   const conversions = await processAdConversions(admin);
   summary.conversionsSent += conversions.sent;
+
+  // Mensagens de WhatsApp enfileiradas pelo passo "Enviar WhatsApp" saem
+  // aqui, com ritmo limitado por número (ver processWhatsappQueue).
+  const whatsapp = await processWhatsappQueue(admin);
+  summary.whatsappSent += whatsapp.sent;
 
   return summary;
 }

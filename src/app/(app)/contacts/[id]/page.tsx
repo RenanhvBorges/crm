@@ -7,6 +7,7 @@ import { TaskList } from "@/components/task-list";
 import { DeleteContactButton } from "@/components/delete-contact-button";
 import { ScoreBadge } from "@/components/score-badge";
 import { LeadSourceBadge } from "@/components/lead-source-badge";
+import { ContactWhatsappPanel, type ContactWhatsappMessage } from "@/components/contact-whatsapp-panel";
 
 const currency = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 
@@ -33,6 +34,8 @@ export default async function ContactDetailPage({
     { data: tasks },
     { data: scoringTiers },
     { data: profiles },
+    { data: whatsappInstances },
+    { data: whatsappMessages },
   ] = await Promise.all([
     supabase.from("contacts").select("*").eq("id", id).single(),
     supabase
@@ -58,11 +61,31 @@ export default async function ContactDetailPage({
       .order("due_date", { ascending: true, nullsFirst: false }),
     supabase.from("scoring_tiers").select("*").order("min_score"),
     supabase.from("profiles").select("id, email, full_name").order("full_name"),
+    supabase.from("whatsapp_instances").select("id, name, status").order("created_at"),
+    supabase
+      .from("whatsapp_messages")
+      .select("id, direction, message_type, body, status, error, sent_at, created_at, conversation_id, instance_id")
+      .eq("contact_id", id)
+      .order("created_at", { ascending: false })
+      .limit(30),
   ]);
 
   if (!contact) {
     notFound();
   }
+
+  const instanceName = new Map((whatsappInstances ?? []).map((i) => [i.id, i.name]));
+  const waMessages: ContactWhatsappMessage[] = (whatsappMessages ?? []).reverse().map((m) => ({
+    id: m.id,
+    direction: m.direction as ContactWhatsappMessage["direction"],
+    type: m.message_type,
+    body: m.body,
+    status: m.status,
+    error: m.error,
+    at: m.sent_at ?? m.created_at,
+    instanceName: instanceName.get(m.instance_id) ?? "",
+    conversationId: m.conversation_id,
+  }));
 
   return (
     <div className="max-w-3xl space-y-8">
@@ -81,6 +104,16 @@ export default async function ContactDetailPage({
           fieldDefinitions={fieldDefinitions ?? []}
           fieldGroups={fieldGroups ?? []}
           tagCatalog={tagCatalog ?? []}
+        />
+      </section>
+
+      <section>
+        <h2 className="mb-3 text-lg">WhatsApp</h2>
+        <ContactWhatsappPanel
+          contactId={contact.id}
+          hasPhone={Boolean(contact.phone && contact.phone.replace(/\D/g, "").length >= 10)}
+          instances={whatsappInstances ?? []}
+          messages={waMessages}
         />
       </section>
 
